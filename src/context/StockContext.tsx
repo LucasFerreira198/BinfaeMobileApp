@@ -284,10 +284,18 @@ export const StockProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return filterLocalItems(filters);
   }, [allItems, filters]);
 
+  // Materiais excluídos que possuem histórico recebem "baixa patrimonial" no
+  // backend (status BAIXADO) em vez de serem apagados, e continuam vindo em
+  // GET /stock/items. Eles ficam fora das listas, contagens e buscas do app.
+  const activeItems = useMemo(
+    () => allItems.filter((item) => item.status !== 'BAIXADO'),
+    [allItems]
+  );
+
   // 4. Métricas calculadas em 0ms
   const metrics = useMemo(() => {
-    return calculateMetrics(allItems);
-  }, [allItems]);
+    return calculateMetrics(activeItems);
+  }, [activeItems]);
 
   // Handlers de filtro
   const setSearch = useCallback((search: string) => {
@@ -470,7 +478,7 @@ export const StockProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <StockContext.Provider
       value={{
         items: filteredItems,
-        allItems,
+        allItems: activeItems,
         groups,
         subgroups,
         locations,

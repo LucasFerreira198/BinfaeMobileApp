@@ -412,6 +412,12 @@ export const filterLocalItems = (filters: FilterState): Item[] => {
   const allowedLocationIds = locationId !== null ? getDescendantLocationIds(locationId, memoryLocations) : null;
 
   return memoryItems.filter((item) => {
+    // 0. Materiais com baixa patrimonial (exclusão lógica no backend) não fazem
+    // mais parte do inventário ativo: só aparecem ao filtrar por 'BAIXADO'.
+    if (item.status === 'BAIXADO' && statusFilter !== 'BAIXADO') {
+      return false;
+    }
+
     // 1. Filtro por status
     if (statusFilter && item.status !== statusFilter) {
       return false;
